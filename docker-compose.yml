@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: cyber_db
+    environment:
+      POSTGRES_DB: cyber_dashboard
+      POSTGRES_USER: cyber_admin
+      POSTGRES_PASSWORD: secretpassword
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  redis:
+    image: redis:alpine
+    container_name: cyber_cache
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  wazuh-service:
+    build: ./microservices/wazuh-service
+    container_name: wazuh_connector
+    depends_on:
+      - postgres
+    environment:
+      - DB_HOST=postgres
+      - DB_USER=cyber_admin
+      - DB_PASSWORD=secretpassword
+      - DB_NAME=cyber_dashboard
+    restart: unless-stopped
+
+  sophos-service:
+    build: ./microservices/sophos-service
+    container_name: sophos_connector
+    depends_on:
+      - postgres
+    environment:
+      - DB_HOST=postgres
+      - DB_USER=cyber_admin
+      - DB_PASSWORD=secretpassword
+      - DB_NAME=cyber_dashboard
+    restart: unless-stopped
+
+  graph-service:
+    build: ./microservices/graph-service
+    container_name: graph_connector
+    depends_on:
+      - postgres
+    environment:
+      - DB_HOST=postgres
+      - DB_USER=cyber_admin
+      - DB_PASSWORD=secretpassword
+      - DB_NAME=cyber_dashboard
+    restart: unless-stopped
+
+volumes:
+  pgdata:
