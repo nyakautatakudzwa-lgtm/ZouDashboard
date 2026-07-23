@@ -10,12 +10,12 @@ return new class extends Migration
     {
         Schema::create('endpoints', function (Blueprint $table) {
             $table->id();
-            $table->string('hostname');
+            $table->string('hostname')->unique();
             $table->string('ip_address')->nullable();
-            $table->string('os')->nullable();
-            $table->string('status');
-            $table->string('av_status');
-            $table->string('edr_status');
+            $table->string('os_version')->nullable();
+            $table->string('status')->default('unprotected');
+            $table->string('av_status')->nullable();
+            $table->string('edr_status')->nullable();
             $table->boolean('disk_encryption')->default(false);
             $table->timestamp('last_seen')->nullable();
             $table->timestamps();

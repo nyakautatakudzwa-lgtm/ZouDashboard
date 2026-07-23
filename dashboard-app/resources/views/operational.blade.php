@@ -33,7 +33,7 @@
             <div class="flex space-x-6">
                 <a href="/" class="text-sm font-medium text-slate-400 hover:text-slate-200 transition-colors pt-6">Executive View</a>
                 <a href="/operational" class="text-sm font-medium text-indigo-400 border-b-2 border-indigo-500 pb-5 pt-6">Operational</a>
-                <a href="#" class="text-sm font-medium text-slate-400 hover:text-slate-200 transition-colors pt-6">Compliance</a>
+                <a href="/compliance" class="text-sm font-medium text-slate-400 hover:text-slate-200 transition-colors pt-6">Compliance</a>
             </div>
             <div class="flex items-center gap-4">
                 <div class="text-right">
@@ -55,55 +55,39 @@
                     <div class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></div>
                     Live Threat Feed
                 </h2>
-                <span class="text-xs font-mono bg-rose-500/10 text-rose-400 px-2 py-1 rounded">14 Active</span>
+                <span class="text-xs font-mono bg-rose-500/10 text-rose-400 px-2 py-1 rounded">{{ count($recent_alerts) }} Active</span>
             </div>
             
             <div class="flex-grow overflow-y-auto p-4 space-y-3">
-                <!-- Alert Item 1 -->
-                <div class="bg-rose-500/10 border border-rose-500/30 rounded-xl p-4 hover:bg-rose-500/20 transition cursor-pointer shadow-[0_0_15px_rgba(244,63,94,0.1)]">
+                @forelse ($recent_alerts as $alert)
+                @php
+                    $bgClass = 'bg-blue-500/5 hover:bg-blue-500/10 border-blue-500/20';
+                    $textClass = 'text-blue-400 bg-blue-500/10 border-blue-500/20';
+                    if ($alert->severity === 'critical') {
+                        $bgClass = 'bg-rose-500/10 hover:bg-rose-500/20 border-rose-500/30 shadow-[0_0_15px_rgba(244,63,94,0.1)]';
+                        $textClass = 'text-rose-400 bg-rose-500/10 border-rose-500/20';
+                    } elseif ($alert->severity === 'high') {
+                        $bgClass = 'bg-amber-500/5 hover:bg-amber-500/10 border-amber-500/20';
+                        $textClass = 'text-amber-400 bg-amber-500/10 border-amber-500/20';
+                    }
+                @endphp
+                <div class="{{ $bgClass }} border rounded-xl p-4 transition cursor-pointer">
                     <div class="flex justify-between items-start mb-2">
-                        <span class="text-xs font-mono font-bold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">CRIT-8892</span>
-                        <span class="text-xs text-slate-400 font-mono flex items-center gap-1"><svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> Just now</span>
+                        <span class="text-xs font-mono font-bold {{ $textClass }} px-2 py-0.5 rounded border">{{ $alert->alert_id }}</span>
+                        <span class="text-xs text-slate-400 font-mono flex items-center gap-1">{{ $alert->created_at->diffForHumans() }}</span>
                     </div>
-                    <h3 class="text-base font-semibold text-white">Ransomware Behavior Detected</h3>
-                    <p class="text-sm text-slate-300 mt-1 leading-relaxed">Sophos Intercept X detected rapid file encryption on <span class="font-mono text-indigo-300 bg-indigo-500/10 px-1 rounded">FIN-LAP-42</span>.</p>
+                    <h3 class="text-base font-semibold text-white">{{ $alert->title }}</h3>
+                    <p class="text-sm text-slate-300 mt-1 leading-relaxed">{{ $alert->description }} <span class="font-mono text-indigo-300 bg-indigo-500/10 px-1 rounded">{{ $alert->endpoint_name ?? 'N/A' }}</span></p>
+                    @if($alert->severity === 'critical' || $alert->severity === 'high')
                     <div class="mt-4 flex gap-2">
                         <button class="text-xs font-semibold bg-rose-500 hover:bg-rose-600 text-white px-3 py-1.5 rounded shadow-lg shadow-rose-500/30 transition w-full">Isolate Host</button>
                         <button class="text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded transition w-full border border-slate-600">Investigate</button>
                     </div>
+                    @endif
                 </div>
-
-                <!-- Alert Item 2 -->
-                <div class="bg-amber-500/5 border border-amber-500/20 rounded-xl p-4 hover:bg-amber-500/10 transition cursor-pointer">
-                    <div class="flex justify-between items-start mb-2">
-                        <span class="text-xs font-mono font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">HIGH-1024</span>
-                        <span class="text-xs text-slate-500 font-mono">12m ago</span>
-                    </div>
-                    <h3 class="text-sm font-semibold text-slate-200">Impossible Travel (M365)</h3>
-                    <p class="text-xs text-slate-400 mt-1 leading-relaxed">User <span class="text-blue-300">dean.science@zou.ac.zw</span> logged in from Harare and Moscow within 2 hours.</p>
-                    <div class="mt-3 flex gap-2">
-                        <button class="text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded shadow-lg shadow-amber-500/20 transition">Revoke Sessions</button>
-                    </div>
-                </div>
-
-                <!-- Alert Item 3 -->
-                <div class="bg-blue-500/5 border border-blue-500/20 rounded-xl p-4 hover:bg-blue-500/10 transition cursor-pointer">
-                    <div class="flex justify-between items-start mb-2">
-                        <span class="text-xs font-mono font-bold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">MED-4411</span>
-                        <span class="text-xs text-slate-500 font-mono">45m ago</span>
-                    </div>
-                    <h3 class="text-sm font-semibold text-slate-200">Repeated Authentication Failures</h3>
-                    <p class="text-xs text-slate-400 mt-1 leading-relaxed">Wazuh detected 50+ failed SSH logins to <span class="font-mono text-indigo-300">10.0.5.12</span> from <span class="font-mono text-rose-300">194.55.2.1</span>.</p>
-                </div>
-                 <!-- Alert Item 4 -->
-                 <div class="bg-blue-500/5 border border-blue-500/20 rounded-xl p-4 hover:bg-blue-500/10 transition cursor-pointer">
-                    <div class="flex justify-between items-start mb-2">
-                        <span class="text-xs font-mono font-bold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">MED-4412</span>
-                        <span class="text-xs text-slate-500 font-mono">1h 12m ago</span>
-                    </div>
-                    <h3 class="text-sm font-semibold text-slate-200">Malicious URL Blocked</h3>
-                    <p class="text-xs text-slate-400 mt-1 leading-relaxed">Sophos Web Control blocked access to known phishing domain on <span class="font-mono text-indigo-300">LIB-PC-01</span>.</p>
-                </div>
+                @empty
+                <div class="text-center text-slate-500 py-10 font-medium">No active alerts. Infrastructure is secure.</div>
+                @endforelse
             </div>
         </div>
 

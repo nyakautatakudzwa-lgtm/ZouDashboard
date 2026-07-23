@@ -10,10 +10,12 @@ return new class extends Migration
     {
         Schema::create('alerts', function (Blueprint $table) {
             $table->id();
+            $table->string('alert_id')->unique();
             $table->string('source');
-            $table->string('alert_type');
-            $table->string('severity');
+            $table->string('title');
             $table->text('description');
+            $table->string('severity');
+            $table->string('endpoint_name')->nullable();
             $table->string('status')->default('open');
             $table->timestamp('resolved_at')->nullable();
             $table->timestamps();

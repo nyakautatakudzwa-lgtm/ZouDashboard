@@ -31,7 +31,7 @@
             <div class="flex space-x-6">
                 <a href="/" class="text-sm font-medium text-indigo-400 border-b-2 border-indigo-500 pb-5 pt-6">Executive View</a>
                 <a href="/operational" class="text-sm font-medium text-slate-400 hover:text-slate-200 transition-colors pt-6">Operational</a>
-                <a href="#" class="text-sm font-medium text-slate-400 hover:text-slate-200 transition-colors pt-6">Compliance</a>
+                <a href="/compliance" class="text-sm font-medium text-slate-400 hover:text-slate-200 transition-colors pt-6">Compliance</a>
             </div>
             <div class="flex items-center gap-4">
                 <div class="text-right">
@@ -60,18 +60,6 @@
             </div>
         </div>
 
-        <?php
-            // Simulated DashboardService aggregated data
-            $metrics = [
-                'overall_score' => 82,
-                'risk_level' => 'Medium',
-                'open_incidents' => 14,
-                'unprotected_endpoints' => 5,
-                'compliance_status' => '94%',
-                'missing_patches' => 128
-            ];
-        ?>
-
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <!-- Score Card -->
             <div class="bg-slate-800/40 backdrop-blur-xl border border-slate-700/50 rounded-2xl p-6 shadow-xl transition hover:-translate-y-1 duration-300">
@@ -82,10 +70,10 @@
                     </div>
                 </div>
                 <div class="mt-4 flex items-baseline gap-2">
-                    <h2 class="text-4xl font-bold text-white"><?= $metrics['overall_score'] ?>/100</h2>
+                    <h2 class="text-4xl font-bold text-white">{{ $overall_score }}/100</h2>
                 </div>
                 <div class="mt-4 w-full bg-slate-700/50 rounded-full h-1.5 overflow-hidden">
-                    <div class="bg-gradient-to-r from-emerald-400 to-emerald-500 h-1.5 rounded-full relative" style="width: <?= $metrics['overall_score'] ?>%">
+                    <div class="bg-gradient-to-r from-emerald-400 to-emerald-500 h-1.5 rounded-full relative" style="width: {{ $overall_score }}%">
                         <div class="absolute top-0 right-0 bottom-0 left-0 bg-[linear-gradient(45deg,transparent_25%,rgba(255,255,255,0.2)_50%,transparent_75%,transparent_100%)] bg-[length:20px_20px] animate-[shimmer_2s_infinite_linear]"></div>
                     </div>
                 </div>
@@ -101,7 +89,7 @@
                     </div>
                 </div>
                 <div class="mt-4 flex items-baseline gap-2 relative z-10">
-                    <h2 class="text-4xl font-bold text-amber-400"><?= $metrics['risk_level'] ?></h2>
+                    <h2 class="text-4xl font-bold text-amber-400">{{ $risk_level }}</h2>
                 </div>
                 <p class="text-sm text-slate-400 mt-2 relative z-10">Elevated due to recent phishing attempts.</p>
             </div>
@@ -115,7 +103,7 @@
                     </div>
                 </div>
                 <div class="mt-4 flex items-baseline gap-2">
-                    <h2 class="text-4xl font-bold text-white"><?= $metrics['open_incidents'] ?></h2>
+                    <h2 class="text-4xl font-bold text-white">{{ $open_incidents }}</h2>
                     <span class="text-sm text-rose-400 flex items-center bg-rose-500/10 px-2 py-0.5 rounded text-xs font-semibold">+ 2 new</span>
                 </div>
                  <p class="text-sm text-slate-400 mt-2">MTTR: 4h 12m (Trend: <span class="text-emerald-400">Improving</span>)</p>
@@ -131,7 +119,7 @@
                     </div>
                 </div>
                 <div class="mt-4 flex items-baseline gap-2 relative z-10">
-                    <h2 class="text-4xl font-bold text-white"><?= $metrics['compliance_status'] ?></h2>
+                    <h2 class="text-4xl font-bold text-white">{{ $compliance_status }}</h2>
                 </div>
                  <p class="text-sm text-slate-400 mt-2 relative z-10">ISO 27001 & NIST CSF mapped</p>
             </div>
