@@ -1,0 +1,201 @@
+openapi: 3.0.3
+info:
+  title: University Cybersecurity Dashboard REST API
+  description: Production-grade REST API backend serving normalized security posture, threat intelligence, vulnerability metrics, IAM logs, and executive KPIs for the University Cybersecurity Dashboard.
+  version: 1.0.0
+  contact:
+    name: Cybersecurity Engineering Team
+    email: security@univ.edu
+
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local Development / Production API Server
+
+paths:
+  /overview:
+    get:
+      summary: Security Posture Overview
+      description: Returns the overall security score (0-100), active incident count, risk level, and 7-day posture score trends.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                status: success
+                data:
+                  overall_security_score: 86
+                  risk_level: Low
+                  active_incident_count: 5
+                  compliance_status: Pass
+                  sub_scores:
+                    endpoint_security: 90.0
+                    patch_compliance: 88.5
+                    vulnerability_hygiene: 85.0
+                    iam_mfa_adoption: 80.5
+
+  /threats:
+    get:
+      summary: Real-Time Threat Feed
+      description: Returns the latest ingested security threat alerts with classification and severity.
+      parameters:
+        - name: limit
+          in: query
+          description: Maximum number of alerts to return (default 100)
+          schema:
+            type: integer
+            default: 100
+      responses:
+        '200':
+          description: List of threat alerts
+
+  /threats/trend:
+    get:
+      summary: Threat Trend & Heatmap
+      description: Returns 24-hour hourly threat breakdown and top source IP heatmap data.
+      responses:
+        '200':
+          description: Hourly threat counts and top attacking IPs
+
+  /incidents:
+    get:
+      summary: Security Incidents Summary
+      description: Deduplicated incident counts by severity, status, and calculated MTTD / MTTR metrics.
+      responses:
+        '200':
+          description: Incident statistics and mean time metrics
+
+  /vulnerabilities:
+    get:
+      summary: Vulnerability Management
+      description: Discovered vulnerabilities by CVSS score, aging, and patch status.
+      responses:
+        '200':
+          description: Vulnerability breakdown
+
+  /patch-management:
+    get:
+      summary: OS Patch Compliance
+      description: OS patch compliance percentage, missing updates, EOL software tracking.
+      responses:
+        '200':
+          description: Patch compliance status
+
+  /endpoints:
+    get:
+      summary: Endpoint Security Inventory
+      description: Protected vs unprotected host count, AV/EDR status, and disk encryption compliance.
+      responses:
+        '200':
+          description: Endpoint security list and metrics
+
+  /network:
+    get:
+      summary: Network & Firewall Security
+      description: Firewall event blocks, IDS/IPS alerts, active VPN sessions, and unauthorized devices.
+      responses:
+        '200':
+          description: Network security events
+
+  /iam:
+    get:
+      summary: Identity and Access Management
+      description: Failed sign-in attempts, dormant accounts, MFA adoption rate breakdown (Staff vs Student).
+      responses:
+        '200':
+          description: Azure AD sign-in & MFA statistics
+
+  /risk-register:
+    get:
+      summary: Risk Register Summary
+      description: Lists active university cybersecurity risks, levels, and treatment overdue counts.
+      responses:
+        '200':
+          description: Risk register items
+    post:
+      summary: Create Risk Register Item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [risk_id, title, risk_level, category, owner, treatment_status]
+              properties:
+                risk_id:
+                  type: string
+                  example: RSK-004
+                title:
+                  type: string
+                  example: Legacy Web Server Without TLS 1.3
+                risk_level:
+                  type: string
+                  enum: [Critical, High, Medium, Low]
+                category:
+                  type: string
+                  example: Infrastructure
+                owner:
+                  type: string
+                  example: Lead Systems Engineer
+                treatment_status:
+                  type: string
+                  enum: [In Progress, Accepted, Overdue, Mitigated]
+      responses:
+        '201':
+          description: Created risk item
+
+  /bcdr:
+    get:
+      summary: Business Continuity & Disaster Recovery
+      description: Backup success rate, RTO/RPO achievement percentages, and DR test logs.
+      responses:
+        '200':
+          description: BCDR metrics
+
+  /awareness:
+    get:
+      summary: Security Awareness Training
+      description: Employee/student training completion rate and phishing simulation click rates.
+      responses:
+        '200':
+          description: Awareness metrics
+
+  /compliance:
+    get:
+      summary: Compliance Framework Controls
+      description: Status of ISO 27001, NIST CSF, and CDPA compliance framework controls.
+      responses:
+        '200':
+          description: Framework mappings and pass/fail statuses
+
+  /assets:
+    get:
+      summary: Unified Asset Inventory
+      description: Unified inventory by type (Servers, Workstations, Cloud), critical assets, unsupported OS.
+      responses:
+        '200':
+          description: Asset list
+
+  /email-security:
+    get:
+      summary: M365 Email Threat Intelligence
+      description: Spam, Phishing, Malware attachments, and Business Email Compromise (BEC) attempts blocked.
+      responses:
+        '200':
+          description: Email security threats
+
+  /soc-metrics:
+    get:
+      summary: SOC Performance Metrics
+      description: Events collected, false positive rate, alerts investigated, escalations, MTTD/MTTR.
+      responses:
+        '200':
+          description: SOC performance indicators
+
+  /executive-summary:
+    get:
+      summary: Executive KPI Dashboard
+      description: Aggregated KPI overview comparing target vs current values across all security domains.
+      responses:
+        '200':
+          description: Executive KPIs and status indicators

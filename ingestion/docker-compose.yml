@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  wazuh-service:
+    build:
+      context: ./wazuh_service
+      dockerfile: Dockerfile
+    container_name: wazuh_ingestion_service
+    ports:
+      - "8001:8001"
+    environment:
+      - WAZUH_API_URL=${WAZUH_API_URL:-https://wazuh.internal.univ.edu:55000}
+      - WAZUH_API_USER=${WAZUH_API_USER:-wazuh_reader}
+      - WAZUH_API_PASSWORD=${WAZUH_API_PASSWORD:-secret_pass}
+      - USE_MOCK_DATA=${USE_MOCK_DATA:-true}
+    restart: always
+
+  sophos-service:
+    build:
+      context: ./sophos_service
+      dockerfile: Dockerfile
+    container_name: sophos_ingestion_service
+    ports:
+      - "8002:8002"
+    environment:
+      - SOPHOS_CLIENT_ID=${SOPHOS_CLIENT_ID:-mock_client_id}
+      - SOPHOS_CLIENT_SECRET=${SOPHOS_CLIENT_SECRET:-mock_secret}
+      - SOPHOS_TENANT_ID=${SOPHOS_TENANT_ID:-tenant-1234}
+      - USE_MOCK_DATA=${USE_MOCK_DATA:-true}
+    restart: always
+
+  graph-service:
+    build:
+      context: ./graph_service
+      dockerfile: Dockerfile
+    container_name: graph_ingestion_service
+    ports:
+      - "8003:8003"
+    environment:
+      - AZURE_TENANT_ID=${AZURE_TENANT_ID:-mock-tenant-id}
+      - AZURE_CLIENT_ID=${AZURE_CLIENT_ID:-mock-client-id}
+      - AZURE_CLIENT_SECRET=${AZURE_CLIENT_SECRET:-mock-client-secret}
+      - USE_MOCK_DATA=${USE_MOCK_DATA:-true}
+    restart: always
